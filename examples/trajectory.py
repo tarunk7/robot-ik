@@ -12,6 +12,11 @@ import sys
 import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+import mpl_toolkits as _mpl_tk, matplotlib as _mpl, os as _os
+_good = _os.path.join(_os.path.dirname(_os.path.dirname(_mpl.__file__)), 'mpl_toolkits')
+_mpl_tk.__path__ = [_good] + [p for p in _mpl_tk.__path__ if p != _good]
+for _k in [_k for _k in sys.modules if 'mpl_toolkits.' in _k]: del sys.modules[_k]
+
 import numpy as np
 from robot_ik import RobotArm, IKSolver, IKConfig
 from robot_ik import plot_trajectory, plot_joint_angles

@@ -4,8 +4,26 @@ Uses matplotlib — no ROS or Isaac Sim required.
 """
 
 import numpy as np
+import sys
 from typing import List, Optional
 from .robot import RobotArm
+
+
+def _ensure_3d():
+    """Re-register 3D projection if the ROS2 environment loaded the wrong mpl_toolkits."""
+    import os
+    import matplotlib
+    import matplotlib.projections
+    if '3d' in matplotlib.projections.get_projection_names():
+        return
+    # Point mpl_toolkits at the same site-packages as our matplotlib install
+    import mpl_toolkits
+    good_path = os.path.join(os.path.dirname(os.path.dirname(matplotlib.__file__)), 'mpl_toolkits')
+    mpl_toolkits.__path__ = [good_path] + [p for p in mpl_toolkits.__path__ if p != good_path]
+    for k in [k for k in sys.modules if 'mpl_toolkits.' in k]:
+        del sys.modules[k]
+    from mpl_toolkits.mplot3d import Axes3D
+    matplotlib.projections.register_projection(Axes3D)
 
 
 def _joint_positions(robot: RobotArm, q: np.ndarray) -> np.ndarray:
@@ -23,6 +41,7 @@ def plot_robot(
 ):
     """Plot a single robot configuration in 3D."""
     import matplotlib.pyplot as plt
+    _ensure_3d()
     if ax is None:
         fig = plt.figure(figsize=(8, 7))
         ax = fig.add_subplot(111, projection="3d")
@@ -62,6 +81,7 @@ def plot_trajectory(
 ) -> None:
     """Plot end-effector path for a sequence of joint configurations."""
     import matplotlib.pyplot as plt
+    _ensure_3d()
     fig = plt.figure(figsize=(10, 8))
     ax = fig.add_subplot(111, projection="3d")
 
